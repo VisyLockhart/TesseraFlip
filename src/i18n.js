@@ -27,6 +27,10 @@
       saved: 'Saved',
       copied: 'Copied',
       captureFailed: "Couldn't capture this frame",
+      lasso: 'Lasso',
+      lassoTip: 'Lasso: drag to select part of the frame (A)',
+      lassoHint: 'Drag to draw a selection · Esc to cancel',
+      cancel: 'Cancel',
     },
     zh: {
       toolsTitle: 'TesseraFlip 工具',
@@ -53,6 +57,10 @@
       saved: '已儲存',
       copied: '已複製',
       captureFailed: '無法擷取這個影格',
+      lasso: '套索',
+      lassoTip: '套索：拖曳圈選影格的一部分 (A)',
+      lassoHint: '按住拖曳圈選範圍 · Esc 取消',
+      cancel: '取消',
     },
   };
 

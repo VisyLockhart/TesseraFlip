@@ -4,6 +4,7 @@
   const log = (...a) => console.debug('[TesseraFlip]', ...a);
 
   let ui = null;
+  let lasso = null;
   let video = null;
 
   // One small key/value store for all remembered settings.
@@ -17,7 +18,10 @@
 
   const rotator = TF.createRotator({
     documentElement: document.documentElement,
-    onChange: (angle) => ui && ui.setAngle(angle),
+    onChange: (angle) => {
+      if (lasso) lasso.cancel();
+      if (ui) ui.setAngle(angle);
+    },
   });
 
   const stepper = TF.createStepper({
@@ -35,6 +39,24 @@
   const frames = TF.createFrames({ document, log });
   const saveFrame = () => frames.save(video, rotator.getAngle());
   const copyFrame = () => frames.copy(video, rotator.getAngle());
+
+  // Lasso: pause, let the user draw a polygon over the player, then save or
+  // copy just that region. The angle is read at start; rotating cancels it.
+  let found = null;
+  lasso = TF.createLasso({
+    document,
+    t: TF.i18n.t,
+    onSave: (pts) =>
+      frames.save(video, rotator.getAngle(), pts).then((r) => ui.flash(r.ok ? TF.i18n.t('saved') : TF.i18n.t('captureFailed'))),
+    onCopy: (pts) =>
+      frames.copy(video, rotator.getAngle(), pts).then((r) => ui.flash(r.ok ? TF.i18n.t('copied') : TF.i18n.t('captureFailed'))),
+  });
+  const startLasso = () => {
+    if (!video || !found || !video.videoWidth) return false;
+    if (!video.paused) video.pause();
+    ui.close();
+    return lasso.start({ player: found.player, video, angle: rotator.getAngle() });
+  };
 
   ui = TF.createUI({
     document,
@@ -55,6 +77,7 @@
       setMultiplier: (m) => stepper.setMultiplier(m),
       saveFrame,
       copyFrame,
+      lasso: startLasso,
       setOpacity: (v) => {
         try {
           if (settings) settings.set('opacity', v);
@@ -71,15 +94,18 @@
     document,
     locate: TF.locator.find,
     log,
-    onAttach: (found) => {
-      video = found.video;
-      found.player.setAttribute(attr, 'attached');
-      rotator.attach(found);
-      stepper.attach(found.video);
-      ui.mount(found);
+    onAttach: (f) => {
+      found = f;
+      video = f.video;
+      f.player.setAttribute(attr, 'attached');
+      rotator.attach(f);
+      stepper.attach(f.video);
+      ui.mount(f);
       log('attached');
     },
     onDetach: ({ player }) => {
+      lasso.cancel();
+      found = null;
       ui.unmount();
       stepper.detach();
       rotator.detach();
@@ -104,11 +130,15 @@
         saveFrame().then((r) => ui.flash(r.ok ? TF.i18n.t('saved') : TF.i18n.t('captureFailed')));
         return true;
       },
+      lasso: startLasso,
     },
   });
 
   // A new video always starts upright.
-  document.addEventListener('yt-navigate-start', () => rotator.reset());
+  document.addEventListener('yt-navigate-start', () => {
+    lasso.cancel();
+    rotator.reset();
+  });
   document.addEventListener('yt-navigate-finish', () => ui.ensure());
 
   keys.start();

@@ -26,6 +26,7 @@
         "src/rotation.js",
         "src/stepper.js",
         "src/frame.js",
+        "src/lasso.js",
         "src/keys.js",
         "src/slider.js",
         "src/ui.js",

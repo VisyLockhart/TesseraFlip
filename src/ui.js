@@ -12,6 +12,7 @@
   const ICON_PAUSE = ['M9 5v14', 'M15 5v14'];
   const ICON_SAVE = ['M12 4v10', 'M8 10l4 4 4-4', 'M5 19h14'];
   const ICON_COPY = ['M9 9h10v11H9z', 'M5 15V4h10'];
+  const ICON_LASSO = ['M12 4c4.4 0 8 2.2 8 5s-3.6 5-8 5-8-2.2-8-5 3.6-5 8-5z', 'M7 13c-1 1.5-.5 3.5 1.5 3.5S10 19 8.5 20'];
 
   const PANEL_CSS = [
     '.panel{box-sizing:border-box;width:232px;padding:8px 12px 10px;border-radius:12px;background:rgba(28,28,28,var(--a,.94));color:#fff;font:13px/1.4 Roboto,Arial,"Noto Sans TC",sans-serif;text-shadow:0 0 3px rgba(0,0,0,.7);box-shadow:0 4px 24px rgba(0,0,0,.4)}',
@@ -204,7 +205,10 @@
       const copyBtn = panelButton('', t('copyFrame'), [svg(ICON_COPY)], () =>
         Promise.resolve(actions.copyFrame()).then(report('copied'))
       );
-      const frameRow = el('div', { class: 'row', role: 'group', 'aria-label': t('frameTitle') }, [saveBtn, copyBtn]);
+      const lassoBtn = panelButton('', t('lassoTip'), [svg(ICON_LASSO)], () => {
+        if (actions.lasso() === false) flash(t('captureFailed'));
+      });
+      const frameRow = el('div', { class: 'row', role: 'group', 'aria-label': t('frameTitle') }, [saveBtn, lassoBtn, copyBtn]);
 
       slider = TF.createSlider({
         document: doc,
@@ -400,6 +404,9 @@
         applyOpacity();
       },
       flash,
+      close() {
+        if (open) setOpen(false);
+      },
       getMode: () => mode,
       isOpen: () => open,
     };

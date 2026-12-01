@@ -27,17 +27,23 @@
     return out || 'youtube';
   }
 
-  function filename(title, sec, angle) {
+  function filename(title, sec, angle, suffix) {
     const base = sanitizeName(String(title || '').replace(/ - YouTube$/, ''));
-    return base + '_' + formatStamp(sec) + (angle ? '_r' + angle : '') + '.png';
+    return base + '_' + formatStamp(sec) + (angle ? '_r' + angle : '') + (suffix || '') + '.png';
+  }
+
+  function toBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
+    });
   }
 
   // Draws the current frame at the video's native resolution, rotated the
   // same way the player shows it. Canvas rotate() is clockwise, like CSS.
-  function capture(video, angle, doc) {
+  function drawFrame(video, angle, doc) {
     const vw = video.videoWidth;
     const vh = video.videoHeight;
-    if (!vw || !vh || video.readyState < 2) return Promise.reject(new Error('no frame'));
+    if (!vw || !vh || video.readyState < 2) throw new Error('no frame');
     const { w, h } = canvasSize(vw, vh, angle);
     const canvas = doc.createElement('canvas');
     canvas.width = w;
@@ -46,9 +52,37 @@
     ctx.translate(w / 2, h / 2);
     ctx.rotate((angle * Math.PI) / 180);
     ctx.drawImage(video, -vw / 2, -vh / 2, vw, vh);
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
-    });
+    return canvas;
+  }
+
+  function capture(video, angle, doc) {
+    try {
+      return toBlob(drawFrame(video, angle, doc));
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
+  // points: polygon in output (rotated, native-resolution) pixels. The result
+  // is cropped to the polygon's bounds; everything outside it is transparent.
+  function captureRegion(video, angle, points, doc) {
+    try {
+      const full = drawFrame(video, angle, doc);
+      const b = TF.lassoBounds(points, full.width, full.height);
+      if (!b) return Promise.reject(new Error('empty selection'));
+      const out = doc.createElement('canvas');
+      out.width = b.w;
+      out.height = b.h;
+      const ctx = out.getContext('2d');
+      ctx.beginPath();
+      points.forEach((p, i) => (i ? ctx.lineTo(p.x - b.x, p.y - b.y) : ctx.moveTo(p.x - b.x, p.y - b.y)));
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(full, -b.x, -b.y);
+      return toBlob(out);
+    } catch (e) {
+      return Promise.reject(e);
+    }
   }
 
   function download(blob, name, doc) {
@@ -68,12 +102,14 @@
     const nav = opts.navigator || root.navigator;
     const log = opts.log || function () {};
 
-    async function run(video, angle, deliver) {
+    async function run(video, angle, deliver, points) {
       try {
         if (!video) return { ok: false, error: 'no video' };
         const sec = video.currentTime;
-        const blob = await capture(video, angle, doc);
-        await deliver(blob, filename(doc.title, sec, angle));
+        const blob = points
+          ? await captureRegion(video, angle, points, doc)
+          : await capture(video, angle, doc);
+        await deliver(blob, filename(doc.title, sec, angle, points ? '_lasso' : ''));
         return { ok: true };
       } catch (e) {
         log('frame failed', e);
@@ -81,17 +117,17 @@
       }
     }
 
+    const toFile = (blob, name) => download(blob, name, doc);
+    const toClipboard = (blob) => nav.clipboard.write([new root.ClipboardItem({ 'image/png': blob })]);
     return {
-      save: (video, angle) => run(video, angle, (blob, name) => download(blob, name, doc)),
-      copy: (video, angle) =>
-        run(video, angle, (blob) =>
-          nav.clipboard.write([new root.ClipboardItem({ 'image/png': blob })])
-        ),
+      save: (video, angle, points) => run(video, angle, toFile, points),
+      copy: (video, angle, points) => run(video, angle, toClipboard, points),
     };
   }
 
   TF.createFrames = createFrames;
+  TF.canvasSizeFor = canvasSize;
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { createFrames, canvasSize, formatStamp, sanitizeName, filename, capture };
+    module.exports = { createFrames, canvasSize, formatStamp, sanitizeName, filename, capture, captureRegion };
   }
 })(globalThis);
