@@ -10,17 +10,17 @@ Copy and paste each block into the matching field. Character limits are noted.
 
 ## Summary (max 132 characters)
 
-EN (104):
-`Rotate YouTube videos in 90° steps, step through frames one by one, and save the current frame as a PNG.`
+EN (110):
+`Rotate YouTube and Instagram videos in 90° steps, step through frames one by one, and save the frame as a PNG.`
 
-zh-TW (43):
-`以 90° 為單位旋轉 YouTube 影片、逐格前後跳轉,並將目前影格存成 PNG。`
+zh-TW (55):
+`以 90° 為單位旋轉 YouTube 與 Instagram 影片、逐格前後跳轉,並將目前影格存成 PNG。`
 
 ## Description (EN)
 
-Rotate, step, and save YouTube frames.
+Rotate, step, and save YouTube and Instagram video frames.
 
-TesseraFlip adds one small button to the YouTube player. It opens a compact panel with the tools below. Nothing else on the page is touched: only the video itself is redrawn.
+TesseraFlip adds one small button to the YouTube player, YouTube Shorts and Instagram Reels. It opens a compact panel with the tools below. Nothing else on the page is touched: only the video itself is redrawn.
 
 ROTATE
 • Turn the video 90° left or right with each click, or press [ and ].
@@ -44,17 +44,18 @@ COMFORT
 • Settings are saved on your device only.
 
 PRIVACY
-TesseraFlip runs only on youtube.com, makes no network requests, and collects no data.
+TesseraFlip runs only on youtube.com and instagram.com, makes no network requests, and collects no data.
 
 NOTES
 • Protected (DRM) videos may produce a black frame, because the browser does not allow reading them.
-• TesseraFlip is an independent project and is not affiliated with or endorsed by YouTube or Google.
+• On Instagram the button floats at the top left of the video, and it works on the video that is playing on screen (Reels, and videos in posts).
+• TesseraFlip is an independent project and is not affiliated with or endorsed by YouTube, Google, Instagram, or Meta.
 
 ## Description (zh-TW)
 
-旋轉、逐格、存下 YouTube 影格。
+旋轉、逐格、存下 YouTube 與 Instagram 影格。
 
-TesseraFlip 在 YouTube 播放器加入一個小按鈕,點開就是精簡的工具面板。頁面其他部分完全不受影響,只重繪影片本身。
+TesseraFlip 在 YouTube 播放器、YouTube Shorts 和 Instagram Reels 加入一個小按鈕,點開就是精簡的工具面板。頁面其他部分完全不受影響,只重繪影片本身。
 
 旋轉
 • 每點一次向左或向右轉 90°,也可以按 [ 和 ] 鍵。
@@ -78,17 +79,20 @@ TesseraFlip 在 YouTube 播放器加入一個小按鈕,點開就是精簡的工�
 • 設定只儲存在你的裝置上。
 
 隱私
-TesseraFlip 只在 youtube.com 執行,不發出任何網路請求,也不蒐集任何資料。
+TesseraFlip 只在 youtube.com 和 instagram.com 執行,不發出任何網路請求,也不蒐集任何資料。
 
 附註
 • 受 DRM 保護的影片可能存出全黑的影格,這是瀏覽器的限制。
-• TesseraFlip 是獨立專案,與 YouTube 或 Google 無關,也未獲其背書。
+• 在 Instagram 上,按鈕浮在影片左上角,作用在畫面上正在播放的影片(Reels 與貼文中的影片)。
+• TesseraFlip 是獨立專案,與 YouTube、Google、Instagram 或 Meta 無關,也未獲其背書。
 
 ## Privacy tab
 
-- Single purpose: Add video-frame tools (rotate, frame step, save frame) to the YouTube player.
+- Single purpose: Add video-frame tools (rotate, frame step, save frame) to the video player on YouTube and Instagram.
 - Permission justification, `storage`: Saves two local settings, the frame-step multiplier and the panel opacity, so they persist between visits.
-- Host permission justification, `https://www.youtube.com/*`: The content script must run on YouTube pages to find the video element and to add the button and panel to the player. It does not run anywhere else.
+- Host permission justification, `https://www.youtube.com/*`: The content script must run on YouTube pages to find the video element and to add the button and panel to the player.
+- Host permission justification, `https://www.instagram.com/*`: The content script must run on Instagram pages to find the video that is playing (Reels and videos in posts) and to add the button and panel over it. It reads only the video element, not account data, messages or other page content.
+- The extension runs on these two sites only and nowhere else.
 - Remote code: No. All code is in the package.
 - Data usage: do not check any data-collection boxes. Certify all three statements (no sale of data, no unrelated use, no creditworthiness use).
 - Privacy policy URL: https://github.com/VisyLockhart/TesseraFlip/blob/main/PRIVACY.md (the repository must be public for this link to work).

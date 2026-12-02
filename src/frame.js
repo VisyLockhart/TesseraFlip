@@ -18,17 +18,29 @@
     return (h ? pad(h, 2) + 'h' : '') + pad(m, 2) + 'm' + pad(s, 2) + 's' + pad(ms % 1000, 3);
   }
 
-  function sanitizeName(s) {
+  const DEFAULT_NAMING = { stripTitle: / - YouTube$/, fallback: 'youtube', idFromPath: null };
+
+  function sanitizeName(s, fallback) {
     const out = String(s || '')
       .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 80);
-    return out || 'youtube';
+    return out || fallback || 'youtube';
   }
 
-  function filename(title, sec, angle, suffix) {
-    const base = sanitizeName(String(title || '').replace(/ - YouTube$/, ''));
+  // naming (per site, see config): the post id in the path wins when the
+  // site has one (Instagram titles are often just "Instagram"), otherwise
+  // the page title without the site's suffix.
+  function baseName(title, naming, path) {
+    const n = naming || DEFAULT_NAMING;
+    const m = n.idFromPath ? String(path || '').match(n.idFromPath) : null;
+    if (m) return sanitizeName(n.fallback + '_' + m[1], n.fallback);
+    return sanitizeName(String(title || '').replace(n.stripTitle, ''), n.fallback);
+  }
+
+  function filename(title, sec, angle, suffix, naming, path) {
+    const base = baseName(title, naming, path);
     return base + '_' + formatStamp(sec) + (angle ? '_r' + angle : '') + (suffix || '') + '.png';
   }
 
@@ -101,6 +113,8 @@
     const doc = opts.document;
     const nav = opts.navigator || root.navigator;
     const log = opts.log || function () {};
+    const naming = opts.naming || (TF.config && TF.config.naming);
+    const loc = opts.location || root.location;
 
     async function run(video, angle, deliver, points) {
       try {
@@ -109,7 +123,7 @@
         const blob = points
           ? await captureRegion(video, angle, points, doc)
           : await capture(video, angle, doc);
-        await deliver(blob, filename(doc.title, sec, angle, points ? '_lasso' : ''));
+        await deliver(blob, filename(doc.title, sec, angle, points ? '_lasso' : '', naming, loc && loc.pathname));
         return { ok: true };
       } catch (e) {
         log('frame failed', e);

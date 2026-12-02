@@ -137,7 +137,7 @@
       },
       detach,
       // false = not handled (playing, or nothing attached), so the key keeps
-      // its normal YouTube meaning.
+      // its normal meaning on the site.
       step(dir) {
         if (!video || !video.paused) return false;
         video.currentTime = targetTime(video.currentTime, fps, dir * mult, video.duration);

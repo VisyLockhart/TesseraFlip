@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TesseraFlip",
   "version": "0.0.1",
-  "description": "Rotate, step, and save YouTube frames.",
+  "description": "Rotate, step, and save YouTube and Instagram video frames.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -16,10 +16,12 @@
   "content_scripts": [
     {
       "matches": [
-        "https://www.youtube.com/*"
+        "https://www.youtube.com/*",
+        "https://www.instagram.com/*"
       ],
       "js": [
         "src/config.js",
+        "src/nav.js",
         "src/i18n.js",
         "src/locator.js",
         "src/controller.js",
