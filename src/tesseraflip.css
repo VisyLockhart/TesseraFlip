@@ -32,3 +32,7 @@ video[data-tf-rot] {
   transition: opacity 0.25s;
 }
 .html5-video-player.ytp-autohide .tf-entry.tf-float { opacity: 0; }
+/* Shorts has no control bar, so the button always floats. Its own buttons
+   (pause, mute, more, fullscreen) sit in a 48px row 16px from the top and
+   cover anything placed there; start below that row. */
+#shorts-player .tf-entry.tf-float { top: 72px; }

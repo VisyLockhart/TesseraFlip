@@ -1,21 +1,31 @@
 (function (root) {
   const TF = (root.TF = root.TF || {});
 
-  function queryFirst(selectors, scope) {
+  function queryAll(selectors, scope) {
+    const out = [];
     for (const sel of selectors) {
-      let el = null;
+      let list = [];
       try {
-        el = scope.querySelector(sel);
+        list = scope.querySelectorAll(sel);
       } catch (_) {
-        el = null; // invalid selector must never throw
+        list = []; // invalid selector must never throw
       }
-      if (el) return el;
+      for (const el of list) if (!out.includes(el)) out.push(el);
     }
-    return null;
+    return out;
   }
 
+  function isShown(el) {
+    return (el.clientWidth || 0) > 0 && (el.clientHeight || 0) > 0;
+  }
+
+  // YouTube keeps players it is not using in the DOM: on a Shorts page the
+  // watch player (#movie_player) is still there with zero size, and the other
+  // way round. Only a player that is actually laid out counts; if none is yet,
+  // the caller retries (bounded).
   function findPlayer(doc, config) {
-    return queryFirst((config || TF.config).selectors.player, doc);
+    const all = queryAll((config || TF.config).selectors.player, doc);
+    return all.find(isShown) || null;
   }
 
   function area(v) {
@@ -29,8 +39,7 @@
     const cfg = config || TF.config;
     const player = findPlayer(doc, cfg);
     if (!player) return null;
-    let video = queryFirst(cfg.selectors.video, doc);
-    if (video && !player.contains(video)) video = null;
+    let video = queryAll(cfg.selectors.video, player)[0] || null;
     if (!video) {
       const all = Array.from(player.querySelectorAll('video'));
       video = all.sort((a, b) => area(b) - area(a))[0] || null;

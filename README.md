@@ -21,6 +21,7 @@ UI: one icon in the player control bar opens a compact panel over the video.
 - The panel is compact (232×180 px) with an opacity slider (20–100) that only affects the panel background; the value is remembered.
 - A new video starts upright.
 - Button is inserted right before YouTube's settings button; if that anchor is missing or YouTube keeps removing it, a floating button on the player is used instead.
+- YouTube Shorts work too. Shorts have no control bar, so the button floats at the player's top right, just below Shorts' own buttons. Only a visible player is used, because YouTube keeps the hidden watch player in the page while Shorts are shown (and the other way round).
 
 ## Robustness rules
 

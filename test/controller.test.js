@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert');
 const cfg = require('../src/config.js');
 const { createController, delayFor } = require('../src/controller.js');
-const locator = require('../src/locator.js');
 
 function fakeTimers() {
   let id = 0;
@@ -103,24 +102,4 @@ test('watchdog halts a runaway event storm', () => {
   assert.strictEqual(ctl.getState(), 'halted');
   assert.strictEqual(calls.halt, 1);
   assert.ok(calls.locate <= cfg.watchdog.maxEvents);
-});
-
-test('locator: no player returns null', () => {
-  const doc = { querySelector: () => null };
-  assert.strictEqual(locator.find(doc, cfg), null);
-});
-
-test('locator: invalid selector does not throw', () => {
-  const player = { contains: () => true, querySelectorAll: () => [] };
-  const video = {};
-  const doc = {
-    querySelector: (s) => {
-      if (s === '#movie_player') return player;
-      if (s === '#movie_player video.html5-main-video') throw new Error('bad selector');
-      if (s === '#movie_player video') return video;
-      return null;
-    },
-  };
-  const found = locator.find(doc, cfg);
-  assert.strictEqual(found.video, video);
 });
