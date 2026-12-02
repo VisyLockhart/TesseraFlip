@@ -13,10 +13,12 @@
     'button:focus-visible{outline:2px solid #3ea6ff;outline-offset:1px}',
   ].join('\n');
 
-  // Where the rotated frame actually sits inside the video's on-screen box
-  // (object-fit: contain), so letterboxing never shifts the selection.
-  function fitContent(rect, outW, outH) {
-    const scale = Math.min(rect.width / outW, rect.height / outH);
+  // Where the rotated frame actually sits inside the video's on-screen box,
+  // so letterboxing (object-fit: contain) or cropping (object-fit: cover,
+  // as Instagram uses) never shifts the selection.
+  function fitContent(rect, outW, outH, cover) {
+    const pick = cover ? Math.max : Math.min;
+    const scale = pick(rect.width / outW, rect.height / outH);
     return {
       x: rect.left + (rect.width - outW * scale) / 2,
       y: rect.top + (rect.height - outH * scale) / 2,
@@ -111,7 +113,7 @@
       wrap.append(canvas, hint, bar);
       shadow.append(style, wrap);
 
-      // Keep YouTube from toggling play / fullscreen on our clicks.
+      // Keep the site from toggling play / fullscreen on our clicks.
       STOP.forEach((ev) => host.addEventListener(ev, (e) => e.stopPropagation()));
       wrap.addEventListener('pointerdown', onDown);
       wrap.addEventListener('pointermove', onMove);
@@ -221,7 +223,9 @@
       const vh = v.videoHeight;
       if (!vw || !vh) return null;
       const out = TF.canvasSizeFor(vw, vh, target.angle);
-      const fit = fitContent(v.getBoundingClientRect(), out.w, out.h);
+      const style = root.getComputedStyle ? root.getComputedStyle(v) : null;
+      const cover = !!style && style.objectFit === 'cover';
+      const fit = fitContent(v.getBoundingClientRect(), out.w, out.h, cover);
       const poly = pts.map((p) =>
         clientToOutput({ x: p.x + origin.left, y: p.y + origin.top }, fit, out.w, out.h)
       );

@@ -144,13 +144,16 @@
       if (btn) return;
       btn = el('button', {
         type: 'button',
-        class: 'ytp-button tf-entry',
+        class: cfg.buttonClass || 'ytp-button tf-entry',
         'aria-label': t('toolsTitle'),
         title: t('toolsTitle'),
         'aria-haspopup': 'dialog',
         'aria-expanded': 'false',
       }, [svg(ICON_ENTRY)]);
       btn.addEventListener('click', () => setOpen(!open));
+      // Sites that lay a click-catching overlay over the video (Instagram)
+      // must not see clicks on our button, or the video pauses as well.
+      if (cfg.isolateButton) STOP.forEach((ev) => btn.addEventListener(ev, (e) => e.stopPropagation()));
 
       host = el('div', { 'data-tf-panel': '' });
       host.style.cssText = 'position:absolute;right:12px;bottom:80px;z-index:2000;display:none;';
@@ -272,6 +275,7 @@
     }
 
     function isFloatOnly() {
+      if (cfg.floatOnly) return true;
       return (cfg.selectors.floatOnlyPlayers || []).some((sel) => {
         try {
           return player.matches(sel);
@@ -384,7 +388,7 @@
         timer = root.setTimeout(tryMount, 0);
       },
       unmount,
-      // Called on navigation: re-mount if YouTube dropped us or we are floating.
+      // Called on navigation: re-mount if the site dropped us or we are floating.
       ensure() {
         if (!player || !btn) return;
         if (mode !== 'bar' || !btn.isConnected || !host.isConnected) scheduleRemount();

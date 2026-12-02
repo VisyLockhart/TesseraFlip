@@ -1,6 +1,6 @@
 # TesseraFlip
 
-Rotate, step, and save YouTube frames. A Chrome extension (Manifest V3).
+Rotate, step, and save YouTube and Instagram video frames. A Chrome extension (Manifest V3).
 
 ## Planned features
 
@@ -22,11 +22,12 @@ UI: one icon in the player control bar opens a compact panel over the video.
 - A new video starts upright.
 - Button is inserted right before YouTube's settings button; if that anchor is missing or YouTube keeps removing it, a floating button on the player is used instead.
 - YouTube Shorts work too. Shorts have no control bar, so the button floats at the player's top right, just below Shorts' own buttons. Only a visible player is used, because YouTube keeps the hidden watch player in the page while Shorts are shown (and the other way round).
+- Instagram Reels (and videos in posts) work too. Instagram's class names are generated, so no selectors are used: the video is the largest one on screen that is playing. The button always floats at the video's top left. Page changes come from the Navigation API (only path changes count), and a different video starting to play also triggers a search, because the feed can move to the next video without a URL change. Each new video starts upright. The player is the highest ancestor with the video's size, widened if needed so it also holds the overlay Instagram lays over the video, so our button and lasso sit above it; clicks on our button do not reach Instagram. Saved files are named after the post id (`instagram_<id>_...png`). The `/reels/` feed needs a logged-in account.
 
 ## Robustness rules
 
-- Selectors live in one file (`src/config.js`).
-- Attach retries are bounded; giving up is silent and re-armed only by YouTube navigation events.
+- Site-specific settings live in one file (`src/config.js`), one section per site: how the video is found, selectors, page-change events, shortcuts, button style and file naming. The section is picked from the page's host name; YouTube is the default.
+- Attach retries are bounded; giving up is silent and re-armed only by the site's navigation events (on Instagram, also by another video starting to play).
 - Attaching is idempotent; observers never touch the DOM they observe.
 - A watchdog halts the extension if it re-evaluates too often.
 

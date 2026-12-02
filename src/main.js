@@ -1,6 +1,10 @@
 (function (root) {
   const TF = root.TF;
-  const attr = TF.config.markerAttr;
+  const cfg = TF.config;
+  const attr = cfg.markerAttr;
+  // Set on a static player so our absolutely placed button and panel sit
+  // inside it (tesseraflip.css); removed again on detach.
+  const POS_ATTR = 'data-tf-pos';
   const log = (...a) => console.debug('[TesseraFlip]', ...a);
 
   let ui = null;
@@ -98,6 +102,12 @@
       found = f;
       video = f.video;
       f.player.setAttribute(attr, 'attached');
+      if (cfg.positionPlayer && root.getComputedStyle(f.player).position === 'static') {
+        f.player.setAttribute(POS_ATTR, '');
+      }
+      // In a feed the next video can arrive without a page change; it
+      // starts upright too.
+      if (cfg.rescanOnPlay) rotator.reset();
       rotator.attach(f);
       stepper.attach(f.video);
       ui.mount(f);
@@ -111,15 +121,16 @@
       rotator.detach();
       video = null;
       player.removeAttribute(attr);
+      player.removeAttribute(POS_ATTR);
       log('detached');
     },
   });
 
-  // Key actions return false when they do not apply, so YouTube keeps its
-  // own behaviour (for example < and > change speed while playing).
+  // Key actions return false when they do not apply, so the site keeps its
+  // own behaviour (for example on YouTube < and > change speed while playing).
   const keys = TF.createKeyHandler({
     target: window,
-    map: TF.config.keys,
+    map: cfg.keys,
     actions: {
       rotateLeft: () => rotator.rotate(-1),
       rotateRight: () => rotator.rotate(1),
@@ -134,13 +145,30 @@
     },
   });
 
-  // A new video always starts upright.
-  document.addEventListener('yt-navigate-start', () => {
-    lasso.cancel();
-    rotator.reset();
-  });
-  document.addEventListener('yt-navigate-finish', () => ui.ensure());
+  // A new video always starts upright. The page-change events are per site
+  // (config.nav); sites without their own get them from nav.js.
+  cfg.nav.start.forEach((n) =>
+    document.addEventListener(n, () => {
+      lasso.cancel();
+      rotator.reset();
+    })
+  );
+  cfg.nav.finish.forEach((n) => document.addEventListener(n, () => ui.ensure()));
 
+  // Feeds start the next video as you scroll. 'play' does not bubble, so
+  // listen in the capture phase; our own video (looping, or resumed after
+  // stepping) is not a reason to search again.
+  if (cfg.rescanOnPlay) {
+    document.addEventListener(
+      'play',
+      (e) => {
+        if (e.target && e.target.tagName === 'VIDEO' && e.target !== video) controller.rescan();
+      },
+      true
+    );
+  }
+
+  TF.createNav({ document }).start();
   keys.start();
   controller.start();
 })(globalThis);

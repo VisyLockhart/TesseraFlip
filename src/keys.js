@@ -10,7 +10,7 @@
   }
 
   // map: { key: actionName }. An action returning false means "not handled",
-  // so the key keeps its normal YouTube behaviour.
+  // so the key keeps its normal behaviour on the site.
   function createKeyHandler({ target, map, actions }) {
     function handle(e) {
       if (shouldIgnore(e)) return;

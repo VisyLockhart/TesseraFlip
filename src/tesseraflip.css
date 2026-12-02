@@ -36,3 +36,26 @@ video[data-tf-rot] {
    (pause, mute, more, fullscreen) sit in a 48px row 16px from the top and
    cover anything placed there; start below that row. */
 #shorts-player .tf-entry.tf-float { top: 72px; }
+
+/* Sites without YouTube's button class (Instagram): a plain round button,
+   always floating, at the player's top left, clear of the site's own
+   buttons on the right. */
+.tf-entry.tf-plain {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.tf-entry.tf-plain.tf-float {
+  right: auto;
+  left: 12px;
+  z-index: 2050;
+}
+.tf-entry.tf-plain:focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+/* Our button and panel are absolutely placed inside the player; a static
+   player gets position: relative so they do not escape it. */
+[data-tf-pos] { position: relative !important; }

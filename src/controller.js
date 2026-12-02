@@ -139,7 +139,8 @@
       timer = timers.setTimeout(tryOnce, 0);
     }
 
-    const NAV_EVENTS = ['yt-navigate-finish', 'yt-page-data-updated'];
+    // Page-change events that re-run the search (per site, see config).
+    const NAV_EVENTS = (cfg.nav && cfg.nav.rescan) || [];
 
     return {
       start() {
@@ -152,6 +153,8 @@
         detach();
         state = 'idle';
       },
+      // Search again now, for example when another video starts playing.
+      rescan: schedule,
       getState: () => state,
     };
   }
