@@ -271,6 +271,16 @@
       return null;
     }
 
+    function isFloatOnly() {
+      return (cfg.selectors.floatOnlyPlayers || []).some((sel) => {
+        try {
+          return player.matches(sel);
+        } catch (_) {
+          return false;
+        }
+      });
+    }
+
     function float() {
       stopObserve();
       btn.classList.add('tf-float');
@@ -310,6 +320,10 @@
       if (!host.isConnected) player.appendChild(host);
       if (!wd.record()) {
         log('ui watchdog tripped; using floating button');
+        float();
+        return;
+      }
+      if (isFloatOnly()) {
         float();
         return;
       }

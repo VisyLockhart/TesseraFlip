@@ -17,16 +17,18 @@
     ui: Object.freeze({ defaultOpacity: 94, minOpacity: 20, sliderFloor: 0.5 }),
     step: Object.freeze({ multipliers: Object.freeze([1, 2, 4, 8]), defaultFps: 30, sampleSize: 30 }),
     selectors: Object.freeze({
-      player: ['#movie_player', '.html5-video-player'],
+      // Watch page, Shorts, then any YouTube player. Only a visible one is used.
+      player: ['#movie_player', '#shorts-player', '.html5-video-player'],
       // Anchor for our control-bar button: we insert right before it, so we
       // do not depend on how YouTube groups the left/right control containers.
       settingsButton: ['.ytp-settings-button'],
       controls: ['.ytp-chrome-bottom'],
-      video: [
-        '#movie_player video.html5-main-video',
-        '#movie_player video',
-        '.html5-video-player video',
-      ],
+      // Players with no control bar (Shorts): float the button right away
+      // instead of waiting for a settings button that never comes.
+      floatOnlyPlayers: ['#shorts-player'],
+      // Searched inside the chosen player only; if nothing matches, the
+      // largest <video> in the player is used.
+      video: ['video.html5-main-video'],
     }),
     // Bounded retry: give up after maxAttempts, never loop forever.
     attach: Object.freeze({
