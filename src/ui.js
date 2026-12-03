@@ -261,15 +261,31 @@
       }
     }
 
-    function findAnchor() {
-      for (const sel of cfg.selectors.settingsButton) {
-        let a = null;
+    function anchorScopes() {
+      const scopes = [player];
+      for (const sel of cfg.selectors.anchorScope || []) {
+        let s = null;
         try {
-          a = player.querySelector(sel);
+          s = player.closest(sel);
         } catch (_) {
-          a = null;
+          s = null;
         }
-        if (a && a.parentElement) return a;
+        if (s && !scopes.includes(s)) scopes.push(s);
+      }
+      return scopes;
+    }
+
+    function findAnchor() {
+      for (const scope of anchorScopes()) {
+        for (const sel of cfg.selectors.settingsButton) {
+          let a = null;
+          try {
+            a = scope.querySelector(sel);
+          } catch (_) {
+            a = null;
+          }
+          if (a && a.parentElement) return a;
+        }
       }
       return null;
     }
@@ -391,7 +407,10 @@
       // Called on navigation: re-mount if the site dropped us or we are floating.
       ensure() {
         if (!player || !btn) return;
-        if (mode !== 'bar' || !btn.isConnected || !host.isConnected) scheduleRemount();
+        // Shorts reuses one player across reels, so our button can be left in
+        // the previous reel's controls; remount when it is no longer near it.
+        const strayed = mode === 'bar' && !anchorScopes().some((sc) => sc.contains(btn));
+        if (mode !== 'bar' || strayed || !btn.isConnected || !host.isConnected) scheduleRemount();
       },
       setAngle(a) {
         if (angleEl) angleEl.textContent = a + '°';

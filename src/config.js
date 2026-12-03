@@ -44,11 +44,15 @@
         player: ['#movie_player', '#shorts-player', '.html5-video-player'],
         // Anchor for our control-bar button: we insert right before it, so we
         // do not depend on how YouTube groups the left/right control containers.
-        settingsButton: ['.ytp-settings-button'],
+        // Shorts has no control bar; its top-right pill (captions, more,
+        // fullscreen) sits outside the player, so we go before "more" there.
+        settingsButton: ['.ytp-settings-button', '#right-controls > #menu-button'],
+        // Anchors are also searched in the player's closest match of these
+        // (Shorts: the reel's container, which holds that pill).
+        anchorScope: ['#player-container'],
         controls: ['.ytp-chrome-bottom'],
-        // Players with no control bar (Shorts): float the button right away
-        // instead of waiting for a settings button that never comes.
-        floatOnlyPlayers: ['#shorts-player'],
+        // Players that never get an anchor: float the button right away.
+        floatOnlyPlayers: [],
         // Searched inside the chosen player only; if nothing matches, the
         // largest <video> in the player is used.
         video: ['video.html5-main-video'],
@@ -82,7 +86,7 @@
         maxDepth: 6,
         tolerancePx: 2,
       },
-      selectors: { player: [], settingsButton: [], controls: [], floatOnlyPlayers: [], video: [] },
+      selectors: { player: [], settingsButton: [], anchorScope: [], controls: [], floatOnlyPlayers: [], video: [] },
       buttonClass: 'tf-entry tf-plain',
       floatOnly: true,
       // Instagram's overlay and its React root listen for clicks on the
