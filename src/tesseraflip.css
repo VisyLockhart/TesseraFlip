@@ -36,6 +36,32 @@ video[data-tf-rot] {
    (pause, mute, more, fullscreen) sit in a 48px row 16px from the top and
    cover anything placed there; start below that row. */
 #shorts-player .tf-entry.tf-float { top: 72px; }
+/* Floating button: center the icon regardless of .ytp-button padding. */
+.tf-entry.tf-float {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+/* Inside the Shorts top-right pill: match its 48px icon buttons. The pill
+   has pointer-events: none and YouTube re-enables them per button, so we
+   must too or clicks fall through to the video. */
+#right-controls > .tf-entry {
+  pointer-events: all;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+#right-controls > .tf-entry:hover { background: rgba(255, 255, 255, 0.1); }
 
 /* Sites without YouTube's button class (Instagram): a plain round button,
    always floating, at the player's top left, clear of the site's own
